@@ -2,29 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IRAQ DRIVER - البداية</title>
-    <style>
-        body { margin: 0; overflow: hidden; background-color: #87CEEB; font-family: sans-serif; }
-        #ui {
-            position: absolute; bottom: 20px; left: 0; width: 100%;
-            display: flex; justify-content: space-between; padding: 0 20px; box-sizing: border-box;
-            pointer-events: none;
-        }
-        .btn-group { display: flex; gap: 10px; pointer-events: auto; }
-        .control-btn {
-            width: 80px; height: 80px; border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3); border: 2px solid white;
-            color: white; font-size: 24px; font-weight: bold;
-            display: flex; align-items: center; justify-content: center;
-            user-select: none; touch-action: none; cursor: pointer;
-        }
-        .control-btn:active { background: rgba(255, 255, 255, 0.6); }
-        #speedometer {
-            position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.6);
-            color: #00d2ff; padding: 10px 20px; border-radius: 10px; font-size: 24px; font-weight: bold;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>IRAQ DRIVER - 3D</title>
+    <link rel="stylesheet" href="style.css">
     <!-- استدعاء مكتبة Three.js -->
     <script type="importmap">
       {
@@ -37,215 +17,41 @@
 </head>
 <body>
 
-    <div id="speedometer">0 كم/س</div>
+    <!-- شاشة التحميل -->
+    <div id="loading-screen">
+        <h1>IRAQ DRIVER</h1>
+        <p>جاري تحميل المدينة...</p>
+        <div class="loader"></div>
+    </div>
 
-    <!-- أزرار التحكم للهاتف -->
-    <div id="ui">
-        <div class="btn-group">
-            <div class="control-btn" id="btn-left">◀</div>
-            <div class="control-btn" id="btn-right">▶</div>
+    <!-- واجهة المستخدم (HUD) -->
+    <div id="hud">
+        <div id="speedometer">
+            <span id="speed-val">0</span>
+            <span class="unit">KM/H</span>
         </div>
-        <div class="btn-group">
-            <div class="control-btn" id="btn-brake">⏹</div>
-            <div class="control-btn" id="btn-gas">▲</div>
+        
+        <!-- الخريطة المصغرة -->
+        <canvas id="minimap" width="150" height="150"></canvas>
+        
+        <div id="camera-controls">
+            <button id="cam-chase" class="active">كاميرا خارجية</button>
+            <button id="cam-cockpit">كاميرا داخلية</button>
         </div>
     </div>
 
-    <script type="module">
-        import * as THREE from 'three';
+    <!-- أزرار التحكم للهاتف -->
+    <div id="mobile-controls">
+        <div class="d-pad">
+            <button class="ctrl-btn" id="btn-left">◀</button>
+            <button class="ctrl-btn" id="btn-right">▶</button>
+        </div>
+        <div class="pedals">
+            <button class="ctrl-btn" id="btn-brake">⏹</button>
+            <button class="ctrl-btn" id="btn-gas">▲</button>
+        </div>
+    </div>
 
-        // 1. إعداد المشهد والكاميرا
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x87CEEB); // لون السماء
-        scene.fog = new THREE.Fog(0x87CEEB, 50, 200); // ضباب في الأفق
-
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.shadowMap.enabled = true; // تفعيل الظلال
-        document.body.appendChild(renderer.domElement);
-
-        // 2. الإضاءة
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); // إضاءة عامة
-        scene.add(ambientLight);
-
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1); // ضوء الشمس
-        dirLight.position.set(50, 100, 50);
-        dirLight.castShadow = true;
-        dirLight.shadow.camera.left = -100;
-        dirLight.shadow.camera.right = 100;
-        dirLight.shadow.camera.top = 100;
-        dirLight.shadow.camera.bottom = -100;
-        scene.add(dirLight);
-
-        // 3. الأرضية (الشارع)
-        const floorGeometry = new THREE.PlaneGeometry(500, 500);
-        const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x333333 }); // لون أسفلت
-        const floor = new THREE.Mesh(floorGeometry, floorMaterial);
-        floor.rotation.x = -Math.PI / 2;
-        floor.receiveShadow = true;
-        scene.add(floor);
-
-        // خطوط الطريق
-        const lineGeo = new THREE.PlaneGeometry(2, 500);
-        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const line1 = new THREE.Mesh(lineGeo, lineMat);
-        line1.rotation.x = -Math.PI / 2;
-        line1.position.y = 0.1;
-        scene.add(line1);
-
-        // 4. بناء السيارة
-        const car = new THREE.Group();
-
-        // هيكل السيارة
-        const bodyGeo = new THREE.BoxGeometry(2, 1, 4);
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xff6600 }); // لون برتقالي
-        const body = new THREE.Mesh(bodyGeo, bodyMat);
-        body.position.y = 0.5;
-        body.castShadow = true;
-        car.add(body);
-
-        // سطح السيارة (الكابينة)
-        const cabinGeo = new THREE.BoxGeometry(1.6, 0.8, 2);
-        const cabinMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
-        const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-        cabin.position.set(0, 1.4, -0.2);
-        cabin.castShadow = true;
-        car.add(cabin);
-
-        // العجلات
-        const wheelGeo = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16);
-        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
-        
-        const wheelPositions = [
-            { x: -1, z: 1.2 },  // أمامي يسار
-            { x: 1, z: 1.2 },   // أمامي يمين
-            { x: -1, z: -1.2 }, // خلفي يسار
-            { x: 1, z: -1.2 }   // خلفي يمين
-        ];
-
-        const wheels = [];
-        wheelPositions.forEach(pos => {
-            const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-            wheel.rotation.z = Math.PI / 2;
-            wheel.position.set(pos.x, 0.4, pos.z);
-            wheel.castShadow = true;
-            car.add(wheel);
-            wheels.push(wheel);
-        });
-
-        scene.add(car);
-
-        // 5. متغيرات فيزياء القيادة
-        const carState = {
-            speed: 0,
-            maxSpeed: 50,
-            acceleration: 15,
-            friction: 5,
-            steering: 0,
-            maxSteering: 1.5
-        };
-
-        // مدخلات المستخدم
-        const keys = { w: false, a: false, s: false, d: false };
-
-        // أزرار لوحة المفاتيح
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') keys.w = true;
-            if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') keys.s = true;
-            if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.a = true;
-            if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.d = true;
-        });
-        window.addEventListener('keyup', (e) => {
-            if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') keys.w = false;
-            if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') keys.s = false;
-            if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') keys.a = false;
-            if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') keys.d = false;
-        });
-
-        // أزرار الهاتف
-        const setupTouch = (id, key) => {
-            const btn = document.getElementById(id);
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[key] = true; });
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[key] = false; });
-            btn.addEventListener('mousedown', () => keys[key] = true);
-            btn.addEventListener('mouseup', () => keys[key] = false);
-        };
-        setupTouch('btn-gas', 'w');
-        setupTouch('btn-brake', 's');
-        setupTouch('btn-left', 'a');
-        setupTouch('btn-right', 'd');
-
-        // 6. حلقة اللعبة (Game Loop)
-        const clock = new THREE.Clock();
-        const speedEl = document.getElementById('speedometer');
-
-        function updateCar(delta) {
-            // تسارع وفرامل
-            if (keys.w) {
-                carState.speed += carState.acceleration * delta;
-            } else if (keys.s) {
-                carState.speed -= carState.acceleration * 2 * delta; // فرملة أقوى
-            } else {
-                // احتكاك طبيعي (تباطؤ تدريجي)
-                if (carState.speed > 0) carState.speed -= carState.friction * delta;
-                if (carState.speed < 0) carState.speed += carState.friction * delta;
-            }
-
-            // تحديد السرعة القصوى
-            if (carState.speed > carState.maxSpeed) carState.speed = carState.maxSpeed;
-            if (carState.speed < -carState.maxSpeed / 2) carState.speed = -carState.maxSpeed / 2;
-
-            // تحديث العداد
-            speedEl.innerText = `${Math.abs(Math.round(carState.speed * 3.6))} كم/س`;
-
-            // التوجيه (فقط إذا كانت السيارة تتحرك)
-            if (Math.abs(carState.speed) > 0.5) {
-                if (keys.a) {
-                    carState.steering = carState.maxSteering;
-                } else if (keys.d) {
-                    carState.steering = -carState.maxSteering;
-                } else {
-                    carState.steering = 0;
-                }
-            } else {
-                carState.steering = 0;
-            }
-
-            // تحريك السيارة
-            car.translateZ(carState.speed * delta);
-            car.rotation.y += carState.steering * (carState.speed / carState.maxSpeed) * delta * 2;
-
-            // تدوير العجلات
-            const wheelRotation = carState.speed * delta * 2;
-            wheels.forEach(wheel => {
-                wheel.rotation.x += wheelRotation; // تدوير العجلة حول محورها
-            });
-
-            // تحريك الكاميرا بسلاسة خلف السيارة
-            const targetPos = new THREE.Vector3(0, 3, -8); // خلف وفوق السيارة
-            targetPos.applyQuaternion(car.quaternion);
-            targetPos.add(car.position);
-
-            camera.position.lerp(targetPos, 0.1); // حركة سلسة
-            camera.lookAt(car.position.x, car.position.y + 1, car.position.z);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            const delta = clock.getDelta();
-            updateCar(delta);
-            renderer.render(scene, camera);
-        }
-
-        animate();
-
-        // تحديث حجم الشاشة
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-    </script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>
