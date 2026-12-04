@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>IRAQ DRIVER - 3D</title>
+    <title>IRAQ DRIVER - Advanced</title>
     <link rel="stylesheet" href="style.css">
-    <!-- استدعاء مكتبة Three.js -->
     <script type="importmap">
       {
         "imports": {
@@ -17,30 +16,33 @@
 </head>
 <body>
 
-    <!-- شاشة التحميل -->
     <div id="loading-screen">
         <h1>IRAQ DRIVER</h1>
-        <p>جاري تحميل المدينة...</p>
+        <p>جاري تحميل المدينة والمرور...</p>
         <div class="loader"></div>
     </div>
 
-    <!-- واجهة المستخدم (HUD) -->
+    <!-- واجهة المستخدم -->
     <div id="hud">
         <div id="speedometer">
             <span id="speed-val">0</span>
             <span class="unit">KM/H</span>
         </div>
         
-        <!-- الخريطة المصغرة -->
+        <div id="health-bar">
+            <span>❤️ الأرواح:</span>
+            <div id="hearts">❤️❤️❤️</div>
+        </div>
+
         <canvas id="minimap" width="150" height="150"></canvas>
         
         <div id="camera-controls">
-            <button id="cam-chase" class="active">كاميرا خارجية</button>
-            <button id="cam-cockpit">كاميرا داخلية</button>
+            <button id="cam-chase" class="active">خلفية</button>
+            <button id="cam-cockpit">داخلية</button>
         </div>
     </div>
 
-    <!-- أزرار التحكم للهاتف -->
+    <!-- أزرار التحكم -->
     <div id="mobile-controls">
         <div class="d-pad">
             <button class="ctrl-btn" id="btn-left">◀</button>
