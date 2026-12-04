@@ -1,61 +1,48 @@
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tahoma', sans-serif; }
 body { overflow: hidden; background-color: #000; user-select: none; }
 
-/* شاشة التحميل */
 #loading-screen {
     position: fixed; inset: 0; background: #000; color: #fff; z-index: 9999;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     transition: opacity 1s;
 }
 #loading-screen h1 { font-size: 3rem; color: #ff6600; letter-spacing: 5px; margin-bottom: 10px; text-shadow: 0 0 20px #ff6600; }
-#loading-screen p { color: #aaa; margin-bottom: 20px; }
-.loader {
-    width: 50px; height: 50px; border: 5px solid #333; border-top-color: #ff6600;
-    border-radius: 50%; animation: spin 1s linear infinite;
-}
+.loader { width: 50px; height: 50px; border: 5px solid #333; border-top-color: #ff6600; border-radius: 50%; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* واجهة المستخدم */
 #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
 
 #speedometer {
     position: absolute; bottom: 30px; right: 30px; background: rgba(0, 0, 0, 0.7);
     color: #00d2ff; padding: 15px 25px; border-radius: 15px; border: 2px solid #00d2ff;
     text-align: center; box-shadow: 0 0 15px rgba(0, 210, 255, 0.4);
-    pointer-events: auto;
 }
 #speed-val { font-size: 2.5rem; font-weight: bold; }
 .unit { font-size: 0.9rem; color: #fff; display: block; }
 
+#health-bar {
+    position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.7);
+    color: #fff; padding: 10px 20px; border-radius: 10px; font-size: 1.2rem;
+    display: flex; align-items: center; gap: 10px;
+}
+#hearts { font-size: 1.5rem; letter-spacing: 5px; }
+
 #minimap {
     position: absolute; top: 20px; right: 20px; border-radius: 10px;
-    border: 2px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.6); pointer-events: auto;
+    border: 2px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.6);
 }
 
-#camera-controls {
-    position: absolute; top: 20px; left: 20px; display: flex; gap: 10px; pointer-events: auto;
-}
-#camera-controls button {
-    padding: 10px 15px; background: rgba(0,0,0,0.6); border: 1px solid #fff;
-    color: #fff; border-radius: 8px; cursor: pointer; font-weight: bold;
-}
+#camera-controls { position: absolute; bottom: 30px; left: 20px; display: flex; gap: 10px; pointer-events: auto; }
+#camera-controls button { padding: 10px 15px; background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff; border-radius: 8px; cursor: pointer; font-weight: bold; }
 #camera-controls button.active { background: #ff6600; border-color: #ff6600; }
 
-/* أزرار الهاتف */
-#mobile-controls {
-    position: absolute; bottom: 20px; left: 0; width: 100%;
-    display: flex; justify-content: space-between; padding: 0 20px; z-index: 20;
-}
+#mobile-controls { position: absolute; bottom: 20px; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 20px; z-index: 20; }
 .d-pad, .pedals { display: flex; gap: 15px; }
 .ctrl-btn {
-    width: 80px; height: 80px; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.5);
-    color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
+    width: 80px; height: 80px; border-radius: 50%; background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.5); color: #fff; font-size: 24px; font-weight: bold;
     touch-action: none; backdrop-filter: blur(5px);
     display: flex; align-items: center; justify-content: center;
 }
 .ctrl-btn:active { background: rgba(255, 102, 0, 0.6); border-color: #ff6600; }
-
-@media (min-width: 1024px) {
-    #mobile-controls { display: none; } /* إخفاء أزرار الهاتف في الكمبيوتر */
-}
+@media (min-width: 1024px) { #mobile-controls { display: none; } }
